@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Moment Store</title>
+<style>
+    * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+    body { margin: 0; color: white; background: url('https://f.top4top.io/p_3655uok8f1.png') center/cover no-repeat fixed; }
+
+    .navbar { display: flex; justify-content: center; align-items: center; padding: 20px 0; margin-top: 50px; }     
+    .nav-buttons { display: flex; gap: 30px; }
+    .nav-buttons button { background: transparent; border: 1px solid #353333; color: white; padding: 8px 16px; border-radius: 100px; cursor: pointer; transition: 0.3s; }
+    .nav-buttons button:hover { background: #363535; }
+    .pay-btn { background: transparent; border: 1px solid #353333; color: white; }
+    .pay-btn:hover { background: #363535; }
+
+    .page { display: none; padding: 60px; text-align: center; min-height: 80vh; }         
+    .page.active { display: block; }
+    .cards { display: flex; justify-content: center; gap: 30px; margin-top: 30px; flex-wrap: wrap; }
+    .card { background: rgba(39,39,39,0.9); padding: 25px; width: 250px; border-radius: 20px; box-shadow: 0 0 20px rgba(41,41,41,0.2); }         
+    .card h3 { margin-bottom: 10px; } 
+    .card span { display: block; margin: 10px 0; color: #d6d1d1; font-size: 18px; }
+    .card button { background: #1f1f1f; border: none; padding: 10px; width: 100%; color: white; border-radius: 15px; cursor: pointer; }
+
+    .cart-container { max-width: 600px; margin: 40px auto; background: rgba(39,39,39,0.9); padding: 30px; border-radius: 25px; box-shadow: 0 0 25px rgba(0,0,0,0.4); }
+    .cart-container h2 { margin-bottom: 25px; font-size: 26px; text-align: center; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; background: rgba(25,25,25,0.9); padding: 15px 20px; border-radius: 15px; margin-bottom: 15px; }
+    .cart-item span { font-size: 18px; color: #eee; }
+    .cart-item button { background: #1f1f1f; border: none; color: #fff; padding: 8px 14px; border-radius: 12px; cursor: pointer; transition: 0.3s; }
+    .cart-item button:hover { background: #333; }
+    .total { margin-top: 25px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 22px; text-align: center; color: #fff; }
+    .toast { position: fixed; top: 20px; right: 20px; background: #333; color: #fff; padding: 15px 25px; border-radius: 12px; box-shadow: 0 0 15px rgba(0,0,0,0.5); opacity: 0; transform: translateY(-20px); transition: 0.5s; z-index: 9999; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .confirm-btn { padding:15px 25px; border-radius:15px; background:#444; border:none; color:white; cursor:pointer; margin-top:20px; }
+
+    .invoice-container { max-width: 600px; margin: 40px auto; background: rgba(40,40,40,0.95); padding: 30px; border-radius: 25px; box-shadow: 0 8px 40px rgba(0,0,0,0.8); }
+    .invoice-container h2 { text-align:center; font-size:28px; margin-bottom:20px; color:#ddd; }
+    .invoice-item { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.1); font-size:18px; color:#eee; }
+    .invoice-total { text-align:right; font-size:22px; font-weight:bold; margin-top:15px; color:#fff; }
+    .back-btn { display:block; margin:30px auto 0; padding:12px 25px; background:#555; border:none; color:#fff; border-radius:15px; cursor:pointer; }
+    .back-btn:hover { background:#666; }
+
+    .payment { text-align: center; margin-top: 40px; }
+    .payment button {
+        background: linear-gradient(135deg, #373838, #373838);   
+        color: white;
+        font-size: 18px;
+        font-weight: bold;
+        padding: 14px 35px;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+    .payment button:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        background: linear-gradient(135deg, #373838, #373838);
+    }
+
+    /* إدارة */
+    #admin input { padding:10px; border-radius:10px; border:none; margin-right:10px; }
+    #adminContent div { margin: 5px 0; text-align: left; background: rgba(50,50,50,0.8); padding:10px; border-radius:10px; }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<nav class="navbar">
+    <div class="nav-buttons">
+        <button onclick="showPage('home')">الرئيسية</button>
+        <button onclick="showPage('shop')">المتجر</button>
+        <button onclick="showPage('cart')">السلة</button>
+        <button onclick="showPage('pay')" class="pay-btn">الدفع</button>
+        <button onclick="showPage('admin')">الإدارة</button>
+    </div>
+</nav>
+
+<section id="home" class="page active">
+    <h1>Moment Store</h1>
+    <p>Welcome to Moment Store</p>
+</section>
+
+<section id="shop" class="page">
+    <h1>Moment Store</h1>
+    <div class="cards">
+        <div class="card">
+            <h3>ID ؟؟؟</h3>
+            <p>id ؟؟؟</p>
+            <span>$50</span>
+            <button onclick="addToCart('ID ؟؟؟', 50)">إضافة للسلة</button>
+        </div>
+        <div class="card">
+            <h3>VIP</h3>
+            <p>Store Menu</p>
+            <span>$30</span>
+            <button onclick="addToCart('VIP', 30)">إضافة للسلة</button>
+        </div>
+    </div>
+</section>
+
+<section id="cart" class="page">
+    <div class="cart-container">
+        <h2>🛒 السلة</h2>
+        <div id="cartItems"></div>
+        <div class="total" id="total">المجموع: $0</div>
+        <div style="text-align:center;">
+            <button class="confirm-btn" onclick="confirmOrder()">✅ تأكيد الطلب</button>
+        </div>
+        <div style="text-align:center; margin-top:20px;">
+            <button id="showInvoiceBtn" class="confirm-btn" style="display:none;" onclick="showInvoice()">🧾 الفاتورة</button>
+        </div>
+    </div>
+</section>
+
+<section id="invoice" class="page">
+    <div class="invoice-container" id="invoiceContent">
+        <h2>🧾 فاتورتك</h2>
+        <p><strong>رقم الطلب:</strong> <span id="invoiceNumber"></span></p>
+        <p><strong>تاريخ الطلب:</strong> <span id="invoiceDate"></span></p>
+        <div id="invoiceItems"></div>
+        <div class="invoice-total" id="invoiceTotal"></div>
+        <button class="back-btn" onclick="showPage('home')">العودة للرئيسية</button>
+    </div>
+</section>
+
+<section id="pay" class="page">
+  <h1>💬 انضم لديسكورد للدفع</h1>
+  <div class="payment">
+    <a href="https://discord.gg/p8FsWBGT62" target="_blank">
+      <button>🎫 افتح تيكت الشراء</button>
+    </a>
+  </div>
+</section>
+
+<section id="admin" class="page">
+    <h2>🔒 صفحة الإدارة</h2>
+    <input type="password" id="adminPass" placeholder="أدخل كلمة السر">
+    <button onclick="loginAdmin()">دخول</button>
+    <div id="adminContent" style="display:none; margin-top:30px;">
+        <h3>📦 الطلبات</h3>
+        <div id="allOrders"></div>
+    </div>
+</section>
+
+<script>
+let cart = [];
+let lastInvoice = null;
+
+function showPage(pageId){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+}
+
+function addToCart(name, price){
+    const existing = cart.find(i=>i.name===name);
+    if(existing) existing.quantity++;
+    else cart.push({name, price, quantity:1});
+    updateCart();
+    showToast(`${name} تمت إضافته للسلة 🛒`);
+}
+
+function increaseQuantity(index){ cart[index].quantity++; updateCart(); }
+function decreaseQuantity(index){ if(cart[index].quantity>1) cart[index].quantity--; else cart.splice(index,1); updateCart(); }
+function removeItem(index){ cart.splice(index,1); updateCart(); }
+
+function updateCart(){
+    const cartItems = document.getElementById('cartItems');
+    const totalDiv = document.getElementById('total');
+    cartItems.innerHTML='';
+    let total=0;
+    if(cart.length===0){ cartItems.innerHTML='<p>السلة فارغة</p>'; totalDiv.textContent=''; return; }
+    cart.forEach((item,index)=>{
+        const itemTotal = item.price*item.quantity;
+        total+=itemTotal;
+        const div = document.createElement('div');
+        div.className='cart-item';
+        div.innerHTML=`<span>${item.name}</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button onclick="decreaseQuantity(${index})">−</button>
+                <span>${item.quantity}</span>
+                <button onclick="increaseQuantity(${index})">+</button>
+            </div>
+            <span>$${itemTotal}</span>
+            <button onclick="removeItem(${index})">❌</button>`;
+        cartItems.appendChild(div);
+    });
+    totalDiv.textContent=`المجموع: $${total}`;
+}
+
+function showToast(message){
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),2000);
+}
+
+function confirmOrder(){
+    if(cart.length===0){ showToast("السلة فارغة ولا يمكن تأكيد الطلب"); return; }
+    const invoiceNumber = Math.floor(10000+Math.random()*90000);
+    const invoiceDate = new Date().toLocaleString();
+    let total=0;
+    const items = cart.map(item=>{
+        const itemTotal = item.price*item.quantity;
+        total += itemTotal;
+        return {name:item.name, quantity:item.quantity, total:itemTotal};
+    });
+    lastInvoice = {number:invoiceNumber, date:invoiceDate, items:items, total:total};
+    cart=[];
+    updateCart();
+    document.getElementById('showInvoiceBtn').style.display='inline-block';
+    showToast("✅ تم تأكيد الطلب! اضغط على 'الفاتورة' لعرض التفاصيل");
+
+    // حفظ الطلب في localStorage
+    let storedOrders = JSON.parse(localStorage.getItem('allOrders') || '[]');  
+    storedOrders.push(lastInvoice);
+    localStorage.setItem('allOrders', JSON.stringify(storedOrders));
+}
+function showInvoice(){
+    if(!lastInvoice) return;
+    document.getElementById('invoiceNumber').textContent = lastInvoice.number;
+    document.getElementById('invoiceDate').textContent = lastInvoice.date;
+    const invoiceItemsDiv = document.getElementById('invoiceItems');
+    invoiceItemsDiv.innerHTML='';
+    lastInvoice.items.forEach(item=>{
+        const div = document.createElement('div');
+        div.className='invoice-item';
+        div.innerHTML=`<span>${item.name} × ${item.quantity}</span><span>$${item.total}</span>`;
+        invoiceItemsDiv.appendChild(div);
+    });
+    document.getElementById('invoiceTotal').textContent = `المجموع: $${lastInvoice.total}`;
+    showPage('invoice');
+    document.getElementById('showInvoiceBtn').style.display='none';
+}
+function loginAdmin(){
+    const pass = document.getElementById('adminPass').value;
+    if(pass === "123412344"){ 
+        document.getElementById('adminContent').style.display = "block";  
+        showAllOrders();
+    } else {
+        alert("كلمة السر خطأ!");
+    }
+}
+function showAllOrders(){
+    const ordersDiv = document.getElementById('allOrders');
+    let orders = JSON.parse(localStorage.getItem('allOrders') || '[]');
+    if(orders.length === 0){
+        ordersDiv.innerHTML = "<p>لا توجد طلبات بعد</p>";
+        return;
+    }
+    ordersDiv.innerHTML = "";
+    orders.forEach((order)=>{
+        const div = document.createElement('div');
+        div.innerHTML = `<strong>رقم الطلب:</strong> ${order.number} <br>
+                         <strong>التاريخ:</strong> ${order.date} <br>
+                         <strong>المجموع:</strong> $${order.total} <br>
+                         <strong>الطلبات:</strong><br>
+                         ${order.items.map(i=>`${i.name} × ${i.quantity} = $${i.total}`).join('<br>')}`;
+        ordersDiv.appendChild(div);
+    });
+}
+</script>
+</body>
+</html>
